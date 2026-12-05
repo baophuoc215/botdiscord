@@ -1,5 +1,7 @@
 import os
 import discord
+import aiohttp
+from discord import app_commands
 from google import genai
 from google.genai import types
 from dotenv import load_dotenv
@@ -12,14 +14,20 @@ SYSTEM = (
     "Bạn được cung cấp các tin nhắn gần đây trong kênh để nắm ngữ cảnh."
 )
 
+UNB = "https://unbelievaboat.com/api/v1"
+UNB_HEADERS = {"Authorization": os.getenv("UNB_TOKEN", "")}
+
 intents = discord.Intents.default()
 intents.message_content = True
 client = discord.Client(intents=intents)
+tree = app_commands.CommandTree(client)
+
 
 def split_text(text, size=1900):
     return [text[i:i + size] for i in range(0, len(text), size)]
 
-async def build_context(msg, limit=20):
+
+async def build_context(msg, limit=8):
     lines = []
     async for m in msg.channel.history(limit=limit):
         name = "Bot" if m.author == client.user else m.author.display_name
@@ -29,9 +37,62 @@ async def build_context(msg, limit=20):
     lines.reverse()
     return "\n".join(lines)
 
+
+async def unb(method, guild_id, user_id, json=None):
+    async with aiohttp.ClientSession() as s:
+        async with s.request(
+            method,
+            f"{UNB}/guilds/{guild_id}/users/{user_id}",
+            headers=UNB_HEADERS,
+            json=json,
+        ) as r:
+            try:
+                data = await r.json()
+            except Exception:
+                data = {}
+            return r.status, data
+
+
+@tree.command(name="give-money", description="Chuyển tiền cho người khác")
+@app_commands.describe(user="Người nhận", amount="Số tiền")
+async def give_money(
+    interaction: discord.Interaction,
+    user: discord.Member,
+    amount: app_commands.Range[int, 1, 1000000],
+):
+    if user.bot or user.id == interaction.user.id:
+        await interaction.response.send_message("Không chuyển được.", ephemeral=True)
+        return
+    await interaction.response.defer()
+    g = interaction.guild_id
+    st, me = await unb("GET", g, interaction.user.id)
+    if st != 200:
+        await interaction.followup.send(f"Không đọc được số dư (mã {st}).")
+        return
+    if me.get("cash", 0) < amount:
+        await interaction.followup.send("Bạn không đủ tiền mặt.")
+        return
+    reason = f"give-money: {interaction.user} -> {user}"
+    st1, _ = await unb("PATCH", g, interaction.user.id, {"cash": -amount, "reason": reason})
+    if st1 != 200:
+        await interaction.followup.send(f"Lỗi khi trừ tiền (mã {st1}).")
+        return
+    st2, _ = await unb("PATCH", g, user.id, {"cash": amount, "reason": reason})
+    if st2 == 200:
+        await interaction.followup.send(
+            f"{interaction.user.mention} đã chuyển {amount} cho {user.mention}."
+        )
+    else:
+        # hoàn tiền nếu bước cộng thất bại
+        await unb("PATCH", g, interaction.user.id, {"cash": amount, "reason": "hoàn tiền"})
+        await interaction.followup.send(f"Lỗi khi cộng tiền (mã {st2}), đã hoàn lại.")
+
+
 @client.event
 async def on_ready():
+    await tree.sync()
     print(f"Bot online: {client.user}")
+
 
 @client.event
 async def on_message(msg):
@@ -51,5 +112,6 @@ async def on_message(msg):
                     await msg.reply(part)
             except Exception as e:
                 await msg.reply(f"Lỗi: {e}")
+
 
 client.run(os.getenv("DISCORD_TOKEN"))
