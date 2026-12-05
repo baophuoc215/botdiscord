@@ -14,10 +14,11 @@ MODEL = "gemini-3.5-flash-lite"
 SYSTEM = (
     "Bạn là trợ lý trong Discord, trả lời bằng tiếng Việt, thân thiện, ngắn gọn. "
     "Bạn được cung cấp các tin nhắn gần đây trong kênh để nắm ngữ cảnh. "
-    "QUAN TRỌNG: bạn KHÔNG thể tự chuyển tiền bằng lời nói. Khi ai đó xin tiền "
-    "(ví dụ 'đưa t 5k', 'give t 5k', 'cho tao 10k'), bạn BẮT BUỘC gọi hàm "
-    "give_money_to_requester với số tiền đã đổi ra số (5k = 5000, 1tr = 1000000). "
-    "Tuyệt đối không nói kiểu 'nhận đi nè' mà không gọi hàm."
+    "Bạn KHÔNG thể tự chuyển tiền bằng lời nói. Chỉ khi ai đó rõ ràng xin tiền "
+    "(ví dụ 'đưa t 5k', 'give t 5k', 'cho tao 10k') và bạn có hàm give_money_to_requester, "
+    "bạn mới gọi hàm đó với số tiền đã đổi ra số (5k = 5000, 1tr = 1000000). "
+    "Nếu người dùng chỉ gửi một dãy số hoặc nói chuyện bình thường (chơi game, đoán số...), "
+    "đó KHÔNG phải xin tiền, hãy trả lời bình thường."
 )
 
 GIVE_WORDS = re.compile(r"\b(give|đưa|cho|chuyển|gửi|xin)\b", re.I)
@@ -229,7 +230,7 @@ async def on_message(msg):
                 )
                 cfg = types.GenerateContentConfig(
                     system_instruction=SYSTEM,
-                    tools=[give_tool] if in_server else None,
+                    tools=[give_tool] if force else None,
                     tool_config=types.ToolConfig(
                         function_calling_config=types.FunctionCallingConfig(
                             mode="ANY",
@@ -245,7 +246,7 @@ async def on_message(msg):
                     config=cfg,
                 )
                 calls = r.function_calls or []
-                if in_server and calls and calls[0].name == "give_money_to_requester":
+                if force and calls and calls[0].name == "give_money_to_requester":
                     amount = int((calls[0].args or {}).get("amount", 0))
                     if 1 <= amount <= MAX_PER_REQUEST:
                         await msg.reply(
