@@ -1,4 +1,5 @@
 import os
+import re
 import time
 import discord
 import aiohttp
@@ -12,8 +13,15 @@ ai = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 MODEL = "gemini-3.5-flash-lite"
 SYSTEM = (
     "Bạn là trợ lý trong Discord, trả lời bằng tiếng Việt, thân thiện, ngắn gọn. "
-    "Bạn được cung cấp các tin nhắn gần đây trong kênh để nắm ngữ cảnh."
+    "Bạn được cung cấp các tin nhắn gần đây trong kênh để nắm ngữ cảnh. "
+    "QUAN TRỌNG: bạn KHÔNG thể tự chuyển tiền bằng lời nói. Khi ai đó xin tiền "
+    "(ví dụ 'đưa t 5k', 'give t 5k', 'cho tao 10k'), bạn BẮT BUỘC gọi hàm "
+    "give_money_to_requester với số tiền đã đổi ra số (5k = 5000, 1tr = 1000000). "
+    "Tuyệt đối không nói kiểu 'nhận đi nè' mà không gọi hàm."
 )
+
+GIVE_WORDS = re.compile(r"\b(give|đưa|cho|chuyển|gửi|xin)\b", re.I)
+MONEY_NUM = re.compile(r"\d+\s*(k|tr|nghìn|ngàn|triệu)\b|\b\d{4,}\b", re.I)
 
 UNB = "https://unbelievaboat.com/api/v1"
 UNB_HEADERS = {"Authorization": os.getenv("UNB_TOKEN", "")}
@@ -213,9 +221,21 @@ async def on_message(msg):
             try:
                 in_server = msg.guild is not None
                 context = await build_context(msg)
+                text_in = msg.clean_content
+                force = bool(
+                    in_server
+                    and GIVE_WORDS.search(text_in)
+                    and MONEY_NUM.search(text_in)
+                )
                 cfg = types.GenerateContentConfig(
                     system_instruction=SYSTEM,
                     tools=[give_tool] if in_server else None,
+                    tool_config=types.ToolConfig(
+                        function_calling_config=types.FunctionCallingConfig(
+                            mode="ANY",
+                            allowed_function_names=["give_money_to_requester"],
+                        )
+                    ) if force else None,
                     automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
                 )
                 r = await ai.aio.models.generate_content(
