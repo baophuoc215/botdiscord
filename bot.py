@@ -16,6 +16,7 @@ SYSTEM = (
 
 UNB = "https://unbelievaboat.com/api/v1"
 UNB_HEADERS = {"Authorization": os.getenv("UNB_TOKEN", "")}
+OWNER_ID = int(os.getenv("OWNER_ID") or 0)
 
 intents = discord.Intents.default()
 intents.message_content = True
@@ -27,7 +28,7 @@ def split_text(text, size=1900):
     return [text[i:i + size] for i in range(0, len(text), size)]
 
 
-async def build_context(msg, limit=8):
+async def build_context(msg, limit=10):
     lines = []
     async for m in msg.channel.history(limit=limit):
         name = "Bot" if m.author == client.user else m.author.display_name
@@ -51,6 +52,13 @@ async def unb(method, guild_id, user_id, json=None):
             except Exception:
                 data = {}
             return r.status, data
+
+
+@tree.command(name="myid", description="Xem ID của bạn")
+async def myid(interaction: discord.Interaction):
+    await interaction.response.send_message(
+        f"ID của bạn: `{interaction.user.id}`", ephemeral=True
+    )
 
 
 @tree.command(name="give-money", description="Chuyển tiền cho người khác")
@@ -83,9 +91,35 @@ async def give_money(
             f"{interaction.user.mention} đã chuyển {amount} cho {user.mention}."
         )
     else:
-        # hoàn tiền nếu bước cộng thất bại
         await unb("PATCH", g, interaction.user.id, {"cash": amount, "reason": "hoàn tiền"})
         await interaction.followup.send(f"Lỗi khi cộng tiền (mã {st2}), đã hoàn lại.")
+
+
+@tree.command(name="bot-give", description="Bot chuyển tiền của bot cho bạn (chỉ chủ bot)")
+@app_commands.describe(amount="Số tiền")
+async def bot_give(
+    interaction: discord.Interaction,
+    amount: app_commands.Range[int, 1, 1000000],
+):
+    if OWNER_ID == 0 or interaction.user.id != OWNER_ID:
+        await interaction.response.send_message("Bạn không có quyền.", ephemeral=True)
+        return
+    await interaction.response.defer(ephemeral=True)
+    g = interaction.guild_id
+    bot_id = client.user.id
+    st, me = await unb("GET", g, bot_id)
+    if st != 200:
+        await interaction.followup.send(f"Không đọc được số dư của bot (mã {st}).")
+        return
+    if me.get("cash", 0) < amount:
+        await interaction.followup.send(f"Bot chỉ có {me.get('cash', 0)} tiền mặt.")
+        return
+    st1, _ = await unb("PATCH", g, bot_id, {"cash": -amount, "reason": "bot-give"})
+    st2, _ = await unb("PATCH", g, interaction.user.id, {"cash": amount, "reason": "bot-give"})
+    if st1 == 200 and st2 == 200:
+        await interaction.followup.send(f"Đã chuyển {amount} từ bot cho bạn.")
+    else:
+        await interaction.followup.send(f"Có lỗi (mã {st1}/{st2}), kiểm tra lại số dư.")
 
 
 @client.event
