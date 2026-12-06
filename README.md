@@ -90,3 +90,8 @@ python bot.py
 ## ⚠️ Good to know
 
 - **Never commit tokens or keys.** If one leaks, reg
+## 💬 A small request
+
+If you like this project, please share it by linking to this repository
+instead of re-uploading the code, so everyone gets the latest version.
+Thanks! 
