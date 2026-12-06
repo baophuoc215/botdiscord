@@ -6,7 +6,7 @@
 
 *"give me 5k"* → confirm button → done.
 
-[![License: MIT](https://img.shields.io/github/license/baophuoc215/botdiscord?color=1d6b58)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-1d6b58)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![discord.py](https://img.shields.io/badge/discord.py-2.x-5865F2?logo=discord&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini-API-4285F4?logo=google&logoColor=white)
