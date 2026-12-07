@@ -123,3 +123,5 @@ If you like this project, please share it by linking to this repository instead 
 ## 📄 License
 
 [MIT](LICENSE)
+
+## See Rust version: https://github.com/baophuoc215/botdiscord-rust
