@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bot Discord Gemini + UnbelievaBoat: hướng dẫn cài đặt</title>
-<meta name="description" content="Hướng dẫn tự cài bot Discord chat bằng Gemini và chuyển tiền qua UnbelievaBoat. Mã nguồn mở, chạy trên Railway.">
+<title>Bot Discord Gemini + UnbelievaBoat: cài miễn phí 100% bằng Render và UptimeRobot</title>
+<meta name="description" content="Hướng dẫn tự cài bot Discord chat bằng Gemini và chuyển tiền qua UnbelievaBoat, chạy 24/7 miễn phí trên Render với UptimeRobot.">
 <style>
 :root{
   --paper:#f4f6f3; --ink:#15221e; --muted:#51615b; --line:#d3dbd5;
@@ -29,6 +29,7 @@ h1{font-size:clamp(2rem,6vw,3.1rem); line-height:1.12; margin:0 0 1rem; letter-s
 h2{font-size:1.45rem; margin:3rem 0 .75rem; line-height:1.25}
 h3{font-size:1.1rem; margin:1.6rem 0 .4rem}
 p{margin:.6rem 0}
+li{margin:.3rem 0}
 a{color:var(--pine)}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--pine); outline-offset:3px; border-radius:4px}
 .lead{font-size:1.15rem; color:var(--muted); max-width:36rem}
@@ -36,11 +37,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .cta.alt{background:transparent; color:var(--ink); border:1.5px solid var(--line)}
 nav.toc{margin:2rem 0 0; padding:1rem 1.2rem; border-left:4px solid var(--pine); background:var(--code-bg); border-radius:0 8px 8px 0}
 nav.toc ol{margin:.3rem 0 0; padding-left:1.2rem}
-nav.toc li{margin:.2rem 0}
 .step{border-top:1px solid var(--line); margin-top:2.4rem; padding-top:.4rem}
 .step > h2{margin-top:1.2rem}
 .codebox{position:relative; margin:.8rem 0}
-pre{margin:0; padding:1rem 1rem 1rem; background:var(--code-bg); border-radius:8px; overflow-x:auto; font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; tab-size:2}
+pre{margin:0; padding:1rem; background:var(--code-bg); border-radius:8px; overflow-x:auto; font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; tab-size:2}
 code{font:.92em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; background:var(--code-bg); padding:.1em .35em; border-radius:4px}
 pre code{background:none; padding:0}
 .copy{position:absolute; top:.5rem; right:.5rem; padding:.3rem .7rem; border:1px solid var(--line); background:var(--paper); color:var(--ink); border-radius:6px; font:600 .8rem system-ui,sans-serif; cursor:pointer}
@@ -60,8 +60,8 @@ footer{margin-top:4rem; padding-top:1.2rem; border-top:1px solid var(--line); co
 <body>
 <main class="wrap">
 
-<h1>Tự cài bot Discord chat bằng Gemini và chuyển tiền qua UnbelievaBoat</h1>
-<p class="lead">Bot trả lời khi bạn nhắc tên nó, nhớ vài tin nhắn gần nhất trong kênh, và hiểu câu như “đưa t 5k” để chuyển tiền của bot cho bạn sau khi bạn bấm Xác nhận. Mã nguồn mở, bạn tự chạy bằng bot và key của riêng bạn.</p>
+<h1>Bot Discord chat bằng Gemini, chạy 24/7 miễn phí 100%</h1>
+<p class="lead">Bot trả lời khi bạn nhắc tên nó, nhớ vài tin nhắn gần nhất trong kênh, và hiểu câu như “đưa t 5k” để chuyển tiền của bot cho bạn sau khi bạn bấm Xác nhận. Bản Python này chạy trên Render (gói Free), giữ thức bằng UptimeRobot. Không cần thẻ ngân hàng, làm được hoàn toàn trên điện thoại.</p>
 <a class="cta" href="https://github.com/baophuoc215/botdiscord">Xem mã nguồn trên GitHub</a>
 <a class="cta alt" href="#bat-dau">Bắt đầu cài</a>
 
@@ -72,8 +72,11 @@ footer{margin-top:4rem; padding-top:1.2rem; border-top:1px solid var(--line); co
     <li><a href="#discord">Tạo bot Discord</a></li>
     <li><a href="#gemini">Lấy key Gemini</a></li>
     <li><a href="#unb">Nối UnbelievaBoat</a></li>
-    <li><a href="#railway">Chạy 24/7 trên Railway</a></li>
+    <li><a href="#code">Lấy mã nguồn</a></li>
+    <li><a href="#render">Chạy trên Render</a></li>
+    <li><a href="#uptime">Giữ bot thức bằng UptimeRobot</a></li>
     <li><a href="#dung">Cách dùng</a></li>
+    <li><a href="#gioi-han">Giới hạn của gói miễn phí</a></li>
     <li><a href="#loi">Sửa lỗi thường gặp</a></li>
   </ol>
 </nav>
@@ -84,8 +87,14 @@ footer{margin-top:4rem; padding-top:1.2rem; border-top:1px solid var(--line); co
 
 <section class="step" id="bat-dau">
 <h2 id="chuan-bi">1. Chuẩn bị</h2>
-<p>Bạn cần tài khoản Discord, tài khoản Google (để lấy key Gemini), tài khoản GitHub và một server Discord mà bạn có quyền <em>Quản trị viên</em>. Server cần có bot <strong>UnbelievaBoat</strong> nếu muốn dùng tính năng tiền. Làm được hoàn toàn trên điện thoại bằng trình duyệt.</p>
-<p>Lấy mã nguồn bằng cách <strong>Fork</strong> repo trên GitHub về tài khoản của bạn (nút Fork ở góc trên bên phải trang repo).</p>
+<p>Tất cả đều miễn phí và không cần thẻ:</p>
+<ul>
+  <li>Tài khoản <strong>Discord</strong> và một server mà bạn có quyền Quản trị viên, đã có bot <strong>UnbelievaBoat</strong> (nếu muốn dùng tính năng tiền).</li>
+  <li>Tài khoản <strong>Google</strong> (lấy key Gemini).</li>
+  <li>Tài khoản <strong>GitHub</strong> (chứa mã nguồn).</li>
+  <li>Tài khoản <strong>Render</strong> (chạy bot) và <strong>UptimeRobot</strong> (giữ bot thức). Nên đăng ký Render bằng nút GitHub.</li>
+</ul>
+<p>Bấm <strong>Fork</strong> repo trên GitHub để có bản sao trong tài khoản của bạn.</p>
 </section>
 
 <section class="step">
@@ -101,7 +110,7 @@ footer{margin-top:4rem; padding-top:1.2rem; border-top:1px solid var(--line); co
 
 <section class="step">
 <h2 id="gemini">3. Lấy key Gemini</h2>
-<p>Vào <a href="https://aistudio.google.com/apikey">Google AI Studio</a>, bấm <strong>Create API key</strong> và copy key. Key mới có dạng <code>AQ.…</code> và hoạt động với thư viện <code>google-genai</code> (bản mới), không phải <code>google-generativeai</code> (bản cũ đã ngừng hỗ trợ).</p>
+<p>Vào <a href="https://aistudio.google.com/apikey">Google AI Studio</a>, bấm <strong>Create API key</strong> và copy key. Gói miễn phí của Gemini có giới hạn số lượt gọi mỗi phút và mỗi ngày, bot nhỏ thường dùng không hết.</p>
 </section>
 
 <section class="step">
@@ -109,17 +118,29 @@ footer{margin-top:4rem; padding-top:1.2rem; border-top:1px solid var(--line); co
 <p>Bước này cho bot đọc và chỉnh số dư tiền trong server. Bỏ qua nếu bạn chỉ cần chat.</p>
 <ol>
   <li>Vào <a href="https://unbelievaboat.com/applications">unbelievaboat.com/applications</a>, bấm <strong>New application</strong> và chọn bot của bạn. Copy token ở đó.</li>
-  <li>Trên cùng trang của ứng dụng có mục <strong>Authorization URL</strong>. Mở link đó bằng tài khoản có quyền Quản trị viên và chọn server của bạn. Nếu bỏ bước này, bot sẽ báo lỗi 403.</li>
+  <li>Trong trang của ứng dụng có mục <strong>Authorization URL</strong>. Mở link đó bằng tài khoản có quyền Quản trị viên và chọn server của bạn. Nếu bỏ bước này, bot sẽ báo lỗi 403.</li>
   <li>Bot chỉ chuyển được số tiền mà chính nó đang có. Hãy chuyển tiền cho bot trước (lệnh <code>/give-money</code> của UnbelievaBoat, chọn bot làm người nhận).</li>
 </ol>
 </section>
 
 <section class="step">
-<h2 id="railway">5. Chạy 24/7 trên Railway</h2>
+<h2 id="code">5. Lấy mã nguồn</h2>
+<p>Bấm <strong>Fork</strong> ở góc trên bên phải trang repo trên GitHub để có bản sao riêng trong tài khoản của bạn. Chỉ vậy thôi, bạn <strong>không cần sửa file nào</strong>.</p>
+<p>Trong <code>bot.py</code> đã có sẵn một web rất nhỏ trả lời “ok”. Render cần nó để biết dịch vụ còn sống, và UptimeRobot sẽ gọi vào đó ở bước 7. Danh sách thư viện đã nằm sẵn trong <code>requirements.txt</code>.</p>
+<p>Chỉ khi bạn muốn đổi giới hạn xin tiền thì mới mở <code>bot.py</code> sửa vài dòng ở đầu file (<code>MAX_PER_REQUEST</code>, <code>MAX_PER_DAY</code>, <code>COOLDOWN</code>).</p>
+</section>
+
+<section class="step">
+<h2 id="render">6. Chạy trên Render</h2>
 <ol>
-  <li>Vào <a href="https://railway.com">railway.com</a>, đăng nhập bằng GitHub, chọn <strong>New Project → Deploy from GitHub repo</strong> và chọn repo bạn vừa Fork.</li>
-  <li>Mở service vừa tạo, tab <strong>Variables</strong>, thêm các biến bên dưới.</li>
-  <li>Railway tự cài thư viện từ <code>requirements.txt</code> và chạy bot. Mở <strong>View logs</strong>, thấy dòng <code>Bot online</code> là xong.</li>
+  <li>Vào <a href="https://render.com">render.com</a>, đăng nhập bằng GitHub, chọn <strong>New → Web Service</strong>, rồi chọn repo Fork của bạn.</li>
+  <li><strong>Language:</strong> Python 3.</li>
+  <li><strong>Build Command:</strong> <code>pip install -r requirements.txt</code></li>
+  <li><strong>Start Command:</strong> <code>python bot.py</code></li>
+  <li><strong>Region:</strong> chọn <strong>Ohio</strong> hoặc <strong>Virginia</strong> (Mỹ). Đừng chọn Singapore, vì Gemini có thể từ chối địa chỉ IP ở đó (xem phần sửa lỗi).</li>
+  <li><strong>Instance Type:</strong> chọn <strong>Free ($0 / month)</strong>. Cẩn thận, ô mặc định có thể là gói $7.</li>
+  <li>Mục <strong>Environment Variables</strong>, thêm các biến bên dưới (dán thẳng giá trị vào Render).</li>
+  <li>Bấm <strong>Deploy web service</strong>. Mở tab <strong>Logs</strong>, thấy dòng <code>Bot online</code> là xong.</li>
 </ol>
 <div class="tablewrap">
 <table>
@@ -127,23 +148,29 @@ footer{margin-top:4rem; padding-top:1.2rem; border-top:1px solid var(--line); co
   <tbody>
     <tr><td><code>DISCORD_TOKEN</code></td><td>Token bot ở bước 2</td><td>Có</td></tr>
     <tr><td><code>GEMINI_API_KEY</code></td><td>Key ở bước 3</td><td>Có</td></tr>
-    <tr><td><code>UNB_TOKEN</code></td><td>Token UnbelievaBoat ở bước 4</td><td>Chỉ khi dùng tính năng tiền</td></tr>
+    <tr><td><code>UNB_TOKEN</code></td><td>Token UnbelievaBoat ở bước 4</td><td>Khi dùng tính năng tiền</td></tr>
     <tr><td><code>OWNER_ID</code></td><td>ID Discord của bạn (dùng lệnh <code>/myid</code> để xem)</td><td>Để dùng <code>/bot-give</code></td></tr>
     <tr><td><code>LOG_CHANNEL_ID</code></td><td>ID kênh ghi lại ai đã xin tiền</td><td>Không</td></tr>
   </tbody>
 </table>
 </div>
-<p>Chạy trên máy cá nhân thì tạo file <code>.env</code> với các biến trên, rồi:</p>
-<div class="codebox">
-<button class="copy" type="button" aria-label="Sao chép lệnh">Sao chép</button>
-<pre><code>pip install -r requirements.txt
-python bot.py</code></pre>
-</div>
-<p>Không được chạy cùng một token ở hai nơi cùng lúc, nếu không bot sẽ trả lời hai lần.</p>
+<p>Khi dịch vụ chạy, copy địa chỉ ở đầu trang, dạng <code>https://tên-dịch-vụ.onrender.com</code>. Mở thử trên trình duyệt, thấy chữ <strong>ok</strong> là đúng.</p>
 </section>
 
 <section class="step">
-<h2 id="dung">6. Cách dùng</h2>
+<h2 id="uptime">7. Giữ bot thức bằng UptimeRobot</h2>
+<p>Render gói Free tắt dịch vụ sau 15 phút không có truy cập. UptimeRobot sẽ gọi vào địa chỉ của bạn mỗi 5 phút để Render không tắt nó.</p>
+<ol>
+  <li>Đăng ký tại <a href="https://uptimerobot.com">uptimerobot.com</a>.</li>
+  <li><strong>Add New Monitor</strong> → loại <strong>HTTP(s)</strong>.</li>
+  <li><strong>URL to monitor:</strong> dán đúng địa chỉ <code>https://tên-dịch-vụ.onrender.com</code>, không thêm khoảng trắng hay ký tự nào ở cuối.</li>
+  <li><strong>Monitoring interval:</strong> 5 minutes. Bấm <strong>Create monitor</strong>.</li>
+</ol>
+<p>Đợi khoảng 20 phút rồi nhắn thử bot để chắc nó vẫn trả lời.</p>
+</section>
+
+<section class="step">
+<h2 id="dung">8. Cách dùng</h2>
 <div class="tablewrap">
 <table>
   <thead><tr><th>Việc cần làm</th><th>Cách làm</th></tr></thead>
@@ -160,18 +187,38 @@ python bot.py</code></pre>
 </section>
 
 <section class="step">
-<h2 id="loi">7. Sửa lỗi thường gặp</h2>
+<h2 id="gioi-han">9. Giới hạn của gói miễn phí</h2>
+<ul>
+  <li><strong>Chỉ một bot chạy 24/7.</strong> Render Free có khoảng 750 giờ mỗi tháng cho cả tài khoản, vừa đủ cho một dịch vụ chạy liên tục. Đừng tạo thêm dịch vụ Free thứ hai.</li>
+  <li><strong>Thỉnh thoảng bot offline vài chục giây.</strong> Render có thể khởi động lại dịch vụ Free bất cứ lúc nào, và mỗi lần cập nhật code bot cũng khởi động lại.</li>
+  <li><strong>Dữ liệu trong bộ nhớ bị xóa khi khởi động lại.</strong> Bộ đếm giới hạn xin tiền theo ngày sẽ được đặt lại.</li>
+  <li><strong>RAM nhỏ:</strong> 512 MB và 0.1 CPU, đủ cho bot chat nhỏ.</li>
+  <li><strong>Gemini free có hạn mức.</strong> Server đông, nhiều người nhắn cùng lúc có thể gặp lỗi 429 (quá nhiều yêu cầu).</li>
+  <li><strong>UptimeRobot free</strong> dành cho mục đích cá nhân, không thương mại. Hãy đọc điều khoản của họ và của Render.</li>
+</ul>
+</section>
+
+<section class="step">
+<h2 id="loi">10. Sửa lỗi thường gặp</h2>
+<details>
+<summary>Gemini báo “User location is not supported for the API use”</summary>
+<p>Địa chỉ IP của máy chủ bị Google xếp vào vùng không được hỗ trợ, dù vị trí thật nằm trong danh sách. Trên Render, tạo lại dịch vụ ở <strong>Region khác</strong> (Ohio hoặc Virginia), rồi xóa dịch vụ cũ. Vùng đã tạo thường không đổi được.</p>
+</details>
+<details>
+<summary>Render báo “no open ports detected”</summary>
+<p>Dịch vụ phải là loại <strong>Web Service</strong> (không phải Background Worker hay loại khác). Kiểm tra bạn đã Fork đúng bản mới nhất của repo, trong <code>bot.py</code> có class <code>Bot</code> và hàm <code>start_web</code>.</p>
+</details>
 <details>
 <summary>Bot online nhưng không trả lời trong server</summary>
 <p>Bạn chưa mention đúng (phải chọn bot trong danh sách gợi ý), hoặc bot thiếu quyền View Channel, Send Messages, Read Message History ở kênh đó. Nếu bot đọc được tin nhưng nội dung trống, Message Content Intent chưa bật hoặc chưa lưu.</p>
 </details>
 <details>
 <summary>Lỗi 401 hoặc “Improper token”</summary>
-<p>Token Discord sai, thiếu ký tự hoặc đã bị Reset. Copy lại token mới nhất và dán vào biến <code>DISCORD_TOKEN</code>.</p>
+<p>Token Discord sai, thiếu ký tự hoặc đã bị Reset. Copy lại token mới nhất và dán vào biến <code>DISCORD_TOKEN</code> trên Render.</p>
 </details>
 <details>
 <summary>Lỗi “API key not valid” của Gemini</summary>
-<p>Kiểm tra key đúng và còn hiệu lực (key đã bị lộ công khai có thể bị Google vô hiệu hóa). Tạo key mới, và dùng thư viện <code>google-genai</code>.</p>
+<p>Kiểm tra key đúng và còn hiệu lực. Key đã bị lộ công khai có thể bị Google vô hiệu hóa, hãy tạo key mới.</p>
 </details>
 <details>
 <summary>Lỗi 403 khi chuyển tiền</summary>
@@ -183,16 +230,20 @@ python bot.py</code></pre>
 </details>
 <details>
 <summary>Bot trả lời hai hoặc ba lần</summary>
-<p>Có nhiều bản bot chạy cùng token. Tắt bản chạy trên máy cá nhân, kiểm tra Railway chỉ có 1 replica, hoặc Reset Token để ngắt mọi bản chạy lén.</p>
+<p>Có nhiều bản bot chạy cùng token (máy cá nhân, host cũ, hai dịch vụ Render). Tắt các bản thừa, hoặc Reset Token để ngắt mọi bản chạy lén rồi cập nhật token mới trên Render.</p>
+</details>
+<details>
+<summary>Bot offline sau một lúc không ai nhắn</summary>
+<p>UptimeRobot chưa gọi được. Kiểm tra monitor đang ở trạng thái Up, địa chỉ đúng và không thừa ký tự, chu kỳ 5 phút.</p>
 </details>
 <details>
 <summary>Lỗi SyntaxError trong log</summary>
-<p>File <code>bot.py</code> bị dán sai (thiếu đoạn hoặc dấu ngoặc kép bị đổi thành kiểu cong). Xóa sạch file và dán lại bản đầy đủ.</p>
+<p>File <code>bot.py</code> bị dán sai (thiếu đoạn hoặc dấu ngoặc kép bị đổi thành kiểu cong). Sửa lại, hoặc dán lại bản đầy đủ.</p>
 </details>
 </section>
 
 <footer>
-  <p>Mã nguồn mở, bạn được tự do sao chép và chỉnh sửa. Bot này không do Discord, Google hay UnbelievaBoat phát hành. Tự chịu trách nhiệm về token, key và luật trong server của bạn.</p>
+  <p>Mã nguồn mở theo giấy phép MIT. Bot này không do Discord, Google, Render, UptimeRobot hay UnbelievaBoat phát hành. Bạn tự chịu trách nhiệm về token, key và luật trong server của mình.</p>
 </footer>
 </main>
 
