@@ -1,16 +1,21 @@
 import os
 import re
 import time
-import discord
+
 import aiohttp
+import discord
+from aiohttp import web
 from discord import app_commands
+from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-from dotenv import load_dotenv
 
 load_dotenv()
+
+# ---------- Cấu hình ----------
+
 ai = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-MODEL = "gemini-3.5-flash-lite"
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 SYSTEM = (
     "Bạn là trợ lý trong Discord, trả lời bằng tiếng Việt, thân thiện, ngắn gọn. "
     "Bạn được cung cấp các tin nhắn gần đây trong kênh để nắm ngữ cảnh. "
@@ -29,22 +34,52 @@ UNB_HEADERS = {"Authorization": os.getenv("UNB_TOKEN", "")}
 OWNER_ID = int(os.getenv("OWNER_ID") or 0)
 LOG_CHANNEL_ID = int(os.getenv("LOG_CHANNEL_ID") or 0)
 
+# Giới hạn xin tiền (chỉnh theo luật server của bạn)
 MAX_PER_REQUEST = 10**9
 MAX_PER_DAY = 10**12
-COOLDOWN = 0  # giây
+COOLDOWN = 0  # giây giữa hai lần xin
 usage = {}  # user_id -> {"day", "total", "last"}
+
+CONTEXT_MESSAGES = 6  # số tin nhắn gần nhất bot đọc để hiểu ngữ cảnh
+
+
+# ---------- Web nhỏ cho Render + UptimeRobot ----------
+
+async def start_web():
+    async def ok(request):
+        return web.Response(text="ok")
+
+    app = web.Application()
+    app.router.add_get("/", ok)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.getenv("PORT", "8080"))
+    try:
+        await web.TCPSite(runner, "0.0.0.0", port).start()
+        print(f"Web nhỏ đang chạy ở cổng {port}")
+    except OSError as e:
+        print(f"Không mở được cổng {port}: {e}")
+
+
+class Bot(discord.Client):
+    async def setup_hook(self):
+        await start_web()
+        await tree.sync()
+
 
 intents = discord.Intents.default()
 intents.message_content = True
-client = discord.Client(intents=intents)
+client = Bot(intents=intents)
 tree = app_commands.CommandTree(client)
 
+
+# ---------- Tiện ích ----------
 
 def split_text(text, size=1900):
     return [text[i:i + size] for i in range(0, len(text), size)]
 
 
-async def build_context(msg, limit=6):
+async def build_context(msg, limit=CONTEXT_MESSAGES):
     lines = []
     async for m in msg.channel.history(limit=limit):
         name = "Bot" if m.author == client.user else m.author.display_name
@@ -128,12 +163,17 @@ class ConfirmGive(discord.ui.View):
         super().__init__(timeout=60)
         self.amount = amount
         self.requester_id = requester_id
+        self.busy = False
 
     @discord.ui.button(label="Xác nhận", style=discord.ButtonStyle.green)
     async def ok(self, interaction: discord.Interaction, button: discord.ui.Button):
         if interaction.user.id != self.requester_id:
             await interaction.response.send_message("Không phải của bạn.", ephemeral=True)
             return
+        if self.busy:
+            await interaction.response.defer()
+            return
+        self.busy = True
         self.stop()
         await interaction.response.defer()
         text = await transfer_from_bot(interaction.guild_id, interaction.user.id, self.amount)
@@ -209,7 +249,6 @@ async def bot_give(
 
 @client.event
 async def on_ready():
-    await tree.sync()
     print(f"Bot online: {client.user}")
 
 
